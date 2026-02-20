@@ -309,6 +309,75 @@ with st.sidebar.form("patient_form"):
         help="Blood glucose level (mg/dL)"
     )
     
+    # Symptoms Section
+    st.markdown("---")
+    st.markdown("#### 🩺 Patient Symptoms")
+    st.markdown("*Check all that apply:*")
+    
+    symptom_frequent_urination = st.checkbox("Frequent urination (Polyuria)", help="Increased urination, especially at night")
+    symptom_excessive_thirst = st.checkbox("Excessive thirst (Polydipsia)", help="Feeling very thirsty all the time")
+    symptom_extreme_hunger = st.checkbox("Extreme hunger (Polyphagia)", help="Feeling hungier than usual")
+    symptom_unusual_weight_loss = st.checkbox("Unusual weight loss", help="Losing weight without trying")
+    symptom_fatigue = st.checkbox("Fatigue", help="Feeling tired and weak")
+    symptom_blurred_vision = st.checkbox("Blurred vision", help="Vision becomes blurry or hazy")
+    symptom_slow_healing = st.checkbox("Slow healing wounds", help="Cuts and sores take longer to heal")
+    symptom_numbness = st.checkbox("Numbness/tingling", help="Numbness or tingling in hands or feet")
+    
+    # Collect symptoms
+    symptoms = []
+    if symptom_frequent_urination:
+        symptoms.append("Frequent urination")
+    if symptom_excessive_thirst:
+        symptoms.append("Excessive thirst")
+    if symptom_extreme_hunger:
+        symptoms.append("Extreme hunger")
+    if symptom_unusual_weight_loss:
+        symptoms.append("Unusual weight loss")
+    if symptom_fatigue:
+        symptoms.append("Fatigue")
+    if symptom_blurred_vision:
+        symptoms.append("Blurred vision")
+    if symptom_slow_healing:
+        symptoms.append("Slow healing wounds")
+    if symptom_numbness:
+        symptoms.append("Numbness/tingling")
+    
+    # Input Validation Warnings
+    validation_warnings = []
+    
+    if bmi > 30:
+        validation_warnings.append("⚠️ BMI indicates obesity (BMI > 30)")
+    elif bmi > 25:
+        validation_warnings.append("⚠️ BMI indicates overweight (BMI > 25)")
+    
+    if hba1c_level > 6.5:
+        validation_warnings.append("⚠️ HbA1c level indicates possible diabetes (≥6.5%)")
+    elif hba1c_level > 5.7:
+        validation_warnings.append("⚠️ HbA1c level indicates prediabetes (5.7-6.4%)")
+    
+    if blood_glucose_level > 126:
+        validation_warnings.append("⚠️ Blood glucose indicates possible diabetes (>126 mg/dL fasting)")
+    elif blood_glucose_level > 100:
+        validation_warnings.append("⚠️ Blood glucose indicates prediabetes (100-125 mg/dL fasting)")
+    
+    if age > 45:
+        validation_warnings.append("ℹ️ Age > 45 increases diabetes risk")
+    
+    if hypertension_value == 1:
+        validation_warnings.append("⚠️ Hypertension is a known risk factor")
+    
+    if heart_disease_value == 1:
+        validation_warnings.append("⚠️ Heart disease increases diabetes risk")
+    
+    if smoking_value in [2, 3]:  # current or former smoker
+        validation_warnings.append("⚠️ Smoking history increases diabetes risk")
+    
+    if validation_warnings:
+        st.markdown("---")
+        st.markdown("#### ⚡ Health Indicators Alert")
+        for warning in validation_warnings:
+            st.markdown(f"- {warning}")
+    
     # Submit button
     submit_button = st.form_submit_button("🔬 Predict Risk")
 
@@ -378,6 +447,98 @@ if submit_button:
             </table>
         </div>
         """, unsafe_allow_html=True)
+        
+        # Symptoms Display
+        if symptoms:
+            st.markdown("### 🩺 Reported Symptoms")
+            symptoms_html = '<div class="prediction-card"><ul style="margin: 0; padding-left: 20px;">'
+            for symptom in symptoms:
+                symptoms_html += f'<li style="margin: 5px 0;">{symptom}</li>'
+            symptoms_html += '</ul></div>'
+            st.markdown(symptoms_html, unsafe_allow_html=True)
+    
+    # Immediate Risks Section
+    st.markdown("---")
+    st.markdown("### ⚠️ Immediate Risks & Recommendations")
+    
+    # Build risk assessments
+    immediate_risks = []
+    recommendations = []
+    
+    # Blood glucose based risks
+    if blood_glucose_level > 250:
+        immediate_risks.append("🔴 **Critical: Very High Blood Glucose** - Risk of Diabetic Ketoacidosis (DKA)")
+        recommendations.append("Seek immediate medical attention. This requires urgent care.")
+    elif blood_glucose_level > 200:
+        immediate_risks.append("🟠 **High Blood Glucose** - Significant hyperglycemia")
+        recommendations.append("Contact healthcare provider within 24 hours. Monitor blood glucose closely.")
+    elif blood_glucose_level > 140:
+        immediate_risks.append("🟡 **Elevated Blood Glucose** - Above normal range")
+        recommendations.append("Schedule appointment with healthcare provider. Increase physical activity.")
+    
+    # HbA1c based risks
+    if hba1c_level > 9.0:
+        immediate_risks.append("🔴 **Critical: Very High HbA1c** - Poor long-term glucose control")
+        recommendations.append("Urgent medical consultation required. Treatment adjustment needed.")
+    elif hba1c_level > 8.0:
+        immediate_risks.append("🟠 **High HbA1c** - Indicates diabetes not well controlled")
+        recommendations.append("Schedule medical appointment within 1 week. Review medication adherence.")
+    
+    # BMI based risks
+    if bmi > 35:
+        immediate_risks.append("🟠 **High BMI** - Class II Obesity")
+        recommendations.append("Consider consulting a nutritionist and increasing physical activity.")
+    elif bmi > 30:
+        immediate_risks.append("🟡 **Elevated BMI** - Class I Obesity")
+        recommendations.append("Weight management program recommended. Aim for 5-10% weight loss.")
+    
+    # Risk category based recommendations
+    if risk_percentage > 70:
+        immediate_risks.append("🔴 **High Diabetes Risk** - Significant probability of diabetes")
+        recommendations.append("Comprehensive diabetes screening recommended. Discuss preventive measures with healthcare provider.")
+    elif risk_percentage > 30:
+        immediate_risks.append("🟠 **Moderate Diabetes Risk** - Elevated probability")
+        recommendations.append("Lifestyle modifications recommended. Regular monitoring essential.")
+    
+    # Symptom-based risks
+    if len(symptoms) >= 3:
+        immediate_risks.append("🔴 **Multiple Symptoms Present** - Classic diabetes presentation")
+        recommendations.append("High priority for medical evaluation. Request fasting glucose and HbA1c tests.")
+    elif len(symptoms) >= 1:
+        immediate_risks.append("🟠 **Symptoms Present** - May indicate existing diabetes")
+        recommendations.append("Schedule medical evaluation. Consider blood glucose testing.")
+    
+    # Complication risks
+    if hypertension_value == 1 and risk_percentage > 30:
+        immediate_risks.append("🟠 **Hypertension + Diabetes Risk** - Cardiovascular complications")
+        recommendations.append("Monitor blood pressure regularly. Reduce sodium intake. Cardiovascular assessment recommended.")
+    
+    if heart_disease_value == 1 and risk_percentage > 30:
+        immediate_risks.append("🔴 **Heart Disease + Diabetes Risk** - High cardiovascular risk")
+        recommendations.append("Cardiac specialist consultation recommended. Aggressive risk factor management needed.")
+    
+    # Display risks in columns
+    if immediate_risks:
+        risk_col1, risk_col2 = st.columns(2)
+        
+        with risk_col1:
+            st.markdown("#### 🚨 Identified Risks")
+            for risk in immediate_risks:
+                st.markdown(f"- {risk}")
+        
+        with risk_col2:
+            st.markdown("#### 💊 Recommendations")
+            for rec in recommendations:
+                st.markdown(f"- {rec}")
+    else:
+        st.success("✅ No immediate health concerns identified based on current inputs.")
+        st.markdown("""
+        **General Health Recommendations:**
+        - Maintain a healthy weight (BMI 18.5-24.9)
+        - Exercise regularly (150 minutes/week)
+        - Eat a balanced diet rich in vegetables
+        - Regular health check-ups
+        """)
     
     # SHAP Explainability Section
     st.markdown("---")
